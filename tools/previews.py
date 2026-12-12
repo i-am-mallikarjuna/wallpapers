@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds viewable previews and the README gallery from the sketches attached to this repo's releases.
+"""Builds viewable previews, the README gallery and the website (index.html) from the sketches attached to
+this repo's releases.
 
 The originals in the releases are never changed. Each one gets a PNG preview (flattened on white,
 at most MAX_SIDE px on the long side) and a small JPEG thumbnail for the gallery. Only new or replaced
@@ -7,6 +8,7 @@ files are downloaded; previews of deleted files are removed.
 
 Needs GITHUB_TOKEN and GITHUB_REPOSITORY (owner/name) in the environment.
 """
+import html
 import json
 import os
 import pathlib
@@ -24,6 +26,7 @@ PREVIEWS = ROOT / "previews"
 THUMBS = ROOT / "thumbs"
 INDEX = PREVIEWS / "index.json"
 README = ROOT / "README.md"
+SITE = ROOT / "index.html"
 EXTENSIONS = {".tif", ".tiff", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".psd"}
 MAX_SIDE = 6000
 THUMB_WIDTH = 480
@@ -31,6 +34,9 @@ COLUMNS = 3
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 TOKEN = os.environ["GITHUB_TOKEN"]
+OWNER, NAME = REPO.split("/")
+TITLE = NAME.replace("-", " ").title()
+SITE_URL = f"https://{OWNER.lower()}.github.io/{NAME}/"
 
 
 class _DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
@@ -105,14 +111,135 @@ def write_readme(entries):
     rows = ["<tr>\n" + "\n".join(cells[i:i + COLUMNS]) + "\n</tr>" for i in range(0, len(cells), COLUMNS)]
     gallery = "<table>\n" + "\n".join(rows) + "\n</table>" if rows else "_No sketches yet._"
     README.write_text(
-        f"# {REPO.split('/')[1].replace('-', ' ').title()}\n\n"
+        f"# {TITLE}\n\n"
+        f"Website: {SITE_URL}\n\n"
         f"Original files are in [Releases](https://github.com/{REPO}/releases) and stay exactly as uploaded.\n"
         "Tap a picture to open its full preview.\n\n"
         f"{gallery}\n\n"
         "## Adding sketches\n\n"
         "Open **Releases → Originals**, tap the pencil icon (Edit), attach the files and tap **Update release**.\n"
-        "Previews and this gallery update by themselves within an hour. For an instant update, open\n"
+        "Previews, this gallery and the website update by themselves within an hour. For an instant update, open\n"
         "**Actions → Previews → Run workflow** (`tools/previews.py` does the work).\n"
+    )
+
+
+SITE_TEMPLATE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="data:,">
+<title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0b0f;color:#eee;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 16px 8px;text-align:center}
+h1{margin:0;font-size:28px;letter-spacing:1px}
+header p{margin:6px 0 0;color:#999;font-size:14px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:16px;max-width:1200px;margin:0 auto}
+.card{display:block;color:inherit;text-decoration:none;background:#16161d;border-radius:12px;overflow:hidden}
+.card img{display:block;width:100%;height:auto;background:#fff}
+.card span{display:block;padding:8px 10px;font-size:14px}
+.empty{grid-column:1/-1;text-align:center;color:#999}
+#viewer{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:1}
+#viewer.open{display:flex}
+#viewer figure{flex:1;margin:0;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+#viewer figure img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#name small{color:#999;margin-left:6px}
+#bar a{color:#000;background:#fff;border-radius:20px;padding:8px 16px;text-decoration:none;font-weight:600;font-size:14px}
+#bar a.close{background:#333;color:#fff}
+</style>
+</head>
+<body>
+<header><h1>__TITLE__</h1><p>Tap a picture to view it. Use Download to save it as a wallpaper.</p></header>
+<main>
+__CARDS__
+</main>
+<div id="viewer" aria-modal="true" role="dialog">
+<figure><img id="big" alt=""></figure>
+<div id="bar"><div id="name"></div><a id="save" download>Download</a><a class="close" href="#" id="close">Close</a></div>
+</div>
+<script>
+var items = __ITEMS__;
+var viewer = document.getElementById("viewer"), big = document.getElementById("big");
+var nameEl = document.getElementById("name"), save = document.getElementById("save");
+var current = -1;
+function find(slug) { for (var i = 0; i < items.length; i++) if (items[i].slug === slug) return i; return -1; }
+function show() {
+  var i = find(decodeURIComponent(location.hash.slice(1)));
+  current = i;
+  if (i < 0) { viewer.classList.remove("open"); big.removeAttribute("src"); document.body.style.overflow = ""; return; }
+  var it = items[i];
+  big.src = it.thumb;
+  var full = new Image();
+  full.onload = function () { if (current === i) big.src = it.full; };
+  full.src = it.full;
+  big.alt = it.title;
+  nameEl.textContent = it.title;
+  var size = document.createElement("small");
+  size.textContent = it.width + "\\u00d7" + it.height;
+  nameEl.appendChild(size);
+  save.href = it.full;
+  save.setAttribute("download", it.title + ".png");
+  viewer.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+document.getElementById("close").addEventListener("click", function (e) {
+  e.preventDefault();
+  if (history.state && history.state.viewer) history.back();
+  else { history.replaceState(null, "", location.pathname); show(); }
+});
+document.querySelectorAll(".card").forEach(function (a) {
+  a.addEventListener("click", function (e) {
+    e.preventDefault();
+    history.pushState({ viewer: true }, "", a.getAttribute("href"));
+    show();
+  });
+});
+var startX = null, startY = 0;
+viewer.addEventListener("touchstart", function (e) {
+  startX = e.touches.length === 1 ? e.touches[0].clientX : null;
+  startY = startX === null ? 0 : e.touches[0].clientY;
+}, { passive: true });
+viewer.addEventListener("touchend", function (e) {
+  if (startX === null || current < 0 || (window.visualViewport && visualViewport.scale > 1.01)) return;
+  var dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+  startX = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  var next = current + (dx < 0 ? 1 : -1);
+  if (next < 0 || next >= items.length) return;
+  history.replaceState(history.state, "", "#" + encodeURIComponent(items[next].slug));
+  show();
+});
+window.addEventListener("popstate", show);
+show();
+</script>
+</body>
+</html>
+"""
+
+
+def write_site(entries):
+    cards = [
+        f'<a class="card" href="#{e["slug"]}"><img src="thumbs/{e["slug"]}.jpg?v={html.escape(e["updated"])}" '
+        f'width="{THUMB_WIDTH}" height="{round(THUMB_WIDTH * e["height"] / e["width"])}" loading="lazy" '
+        f'alt="{html.escape(e["title"])}"><span>{html.escape(e["title"])}</span></a>'
+        for e in entries
+    ]
+    items = [
+        {
+            "slug": e["slug"], "title": e["title"], "width": e["width"], "height": e["height"],
+            "thumb": f"thumbs/{e['slug']}.jpg?v={e['updated']}", "full": f"previews/{e['slug']}.png?v={e['updated']}",
+        }
+        for e in entries
+    ]
+    SITE.write_text(
+        SITE_TEMPLATE.replace("__TITLE__", html.escape(TITLE))
+        .replace("__CARDS__", "\n".join(cards) or '<p class="empty">No sketches yet.</p>')
+        .replace("__ITEMS__", json.dumps(items, ensure_ascii=False).replace("</", "<\\/"))
     )
 
 
@@ -156,7 +283,9 @@ def main():
             print(f"previewed {asset['name']} ({width}×{height})")
 
     INDEX.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
-    write_readme(sorted(index.values(), key=lambda e: e["created"], reverse=True))
+    entries = sorted(index.values(), key=lambda e: e["created"], reverse=True)
+    write_readme(entries)
+    write_site(entries)
 
 
 if __name__ == "__main__":

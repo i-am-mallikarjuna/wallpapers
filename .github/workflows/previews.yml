@@ -30,7 +30,7 @@ jobs:
         run: python tools/previews.py
       - name: Commit
         run: |
-          git add -A previews thumbs README.md
+          git add -A previews thumbs README.md index.html
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git -c user.name="Mallikarjuna" -c user.email="67136691+i-am-mallikarjuna@users.noreply.github.com" \
             commit -m "Update sketch previews"

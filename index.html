@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="data:,">
+<title>Wallpapers</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0b0f;color:#eee;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 16px 8px;text-align:center}
+h1{margin:0;font-size:28px;letter-spacing:1px}
+header p{margin:6px 0 0;color:#999;font-size:14px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:16px;max-width:1200px;margin:0 auto}
+.card{display:block;color:inherit;text-decoration:none;background:#16161d;border-radius:12px;overflow:hidden}
+.card img{display:block;width:100%;height:auto;background:#fff}
+.card span{display:block;padding:8px 10px;font-size:14px}
+.empty{grid-column:1/-1;text-align:center;color:#999}
+#viewer{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:1}
+#viewer.open{display:flex}
+#viewer figure{flex:1;margin:0;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+#viewer figure img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#name small{color:#999;margin-left:6px}
+#bar a{color:#000;background:#fff;border-radius:20px;padding:8px 16px;text-decoration:none;font-weight:600;font-size:14px}
+#bar a.close{background:#333;color:#fff}
+</style>
+</head>
+<body>
+<header><h1>Wallpapers</h1><p>Tap a picture to view it. Use Download to save it as a wallpaper.</p></header>
+<main>
+<a class="card" href="#Maadhava"><img src="thumbs/Maadhava.jpg?v=2026-12-12T23:43:33Z" width="480" height="854" loading="lazy" alt="Maadhava"><span>Maadhava</span></a>
+<a class="card" href="#Joker"><img src="thumbs/Joker.jpg?v=2026-12-12T23:29:53Z" width="480" height="853" loading="lazy" alt="Joker"><span>Joker</span></a>
+</main>
+<div id="viewer" aria-modal="true" role="dialog">
+<figure><img id="big" alt=""></figure>
+<div id="bar"><div id="name"></div><a id="save" download>Download</a><a class="close" href="#" id="close">Close</a></div>
+</div>
+<script>
+var items = [{"slug": "Maadhava", "title": "Maadhava", "width": 3080, "height": 5478, "thumb": "thumbs/Maadhava.jpg?v=2026-12-12T23:43:33Z", "full": "previews/Maadhava.png?v=2026-12-12T23:43:33Z"}, {"slug": "Joker", "title": "Joker", "width": 2360, "height": 4194, "thumb": "thumbs/Joker.jpg?v=2026-12-12T23:29:53Z", "full": "previews/Joker.png?v=2026-12-12T23:29:53Z"}];
+var viewer = document.getElementById("viewer"), big = document.getElementById("big");
+var nameEl = document.getElementById("name"), save = document.getElementById("save");
+var current = -1;
+function find(slug) { for (var i = 0; i < items.length; i++) if (items[i].slug === slug) return i; return -1; }
+function show() {
+  var i = find(decodeURIComponent(location.hash.slice(1)));
+  current = i;
+  if (i < 0) { viewer.classList.remove("open"); big.removeAttribute("src"); document.body.style.overflow = ""; return; }
+  var it = items[i];
+  big.src = it.thumb;
+  var full = new Image();
+  full.onload = function () { if (current === i) big.src = it.full; };
+  full.src = it.full;
+  big.alt = it.title;
+  nameEl.textContent = it.title;
+  var size = document.createElement("small");
+  size.textContent = it.width + "\u00d7" + it.height;
+  nameEl.appendChild(size);
+  save.href = it.full;
+  save.setAttribute("download", it.title + ".png");
+  viewer.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+document.getElementById("close").addEventListener("click", function (e) {
+  e.preventDefault();
+  if (history.state && history.state.viewer) history.back();
+  else { history.replaceState(null, "", location.pathname); show(); }
+});
+document.querySelectorAll(".card").forEach(function (a) {
+  a.addEventListener("click", function (e) {
+    e.preventDefault();
+    history.pushState({ viewer: true }, "", a.getAttribute("href"));
+    show();
+  });
+});
+var startX = null, startY = 0;
+viewer.addEventListener("touchstart", function (e) {
+  startX = e.touches.length === 1 ? e.touches[0].clientX : null;
+  startY = startX === null ? 0 : e.touches[0].clientY;
+}, { passive: true });
+viewer.addEventListener("touchend", function (e) {
+  if (startX === null || current < 0 || (window.visualViewport && visualViewport.scale > 1.01)) return;
+  var dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+  startX = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  var next = current + (dx < 0 ? 1 : -1);
+  if (next < 0 || next >= items.length) return;
+  history.replaceState(history.state, "", "#" + encodeURIComponent(items[next].slug));
+  show();
+});
+window.addEventListener("popstate", show);
+show();
+</script>
+</body>
+</html>

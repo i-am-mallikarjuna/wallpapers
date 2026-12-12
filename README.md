@@ -1,6 +1,8 @@
-# Sketches
+# Wallpapers
 
-Original files are in [Releases](https://github.com/i-am-mallikarjuna/sketches/releases) and stay exactly as uploaded.
+Website: https://i-am-mallikarjuna.github.io/wallpapers/
+
+Original files are in [Releases](https://github.com/i-am-mallikarjuna/wallpapers/releases) and stay exactly as uploaded.
 Tap a picture to open its full preview.
 
 <table>
@@ -13,5 +15,5 @@ Tap a picture to open its full preview.
 ## Adding sketches
 
 Open **Releases → Originals**, tap the pencil icon (Edit), attach the files and tap **Update release**.
-Previews and this gallery update by themselves within an hour. For an instant update, open
+Previews, this gallery and the website update by themselves within an hour. For an instant update, open
 **Actions → Previews → Run workflow** (`tools/previews.py` does the work).

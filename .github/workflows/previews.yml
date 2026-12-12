@@ -1,8 +1,12 @@
 name: Previews
 
 on:
+  # Release events run the workflow from the release's tag, so releases tagged before this file existed
+  # (like V1) never trigger it; the hourly check covers those.
   release:
     types: [published, edited]
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:

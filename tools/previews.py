@@ -105,7 +105,7 @@ def write_readme(entries):
     rows = ["<tr>\n" + "\n".join(cells[i:i + COLUMNS]) + "\n</tr>" for i in range(0, len(cells), COLUMNS)]
     gallery = "<table>\n" + "\n".join(rows) + "\n</table>" if rows else "_No sketches yet._"
     README.write_text(
-        "# Sketches\n\n"
+        f"# {REPO.split('/')[1].replace('-', ' ').title()}\n\n"
         f"Original files are in [Releases](https://github.com/{REPO}/releases) and stay exactly as uploaded.\n"
         "Tap a picture to open its full preview.\n\n"
         f"{gallery}\n\n"

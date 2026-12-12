@@ -5,6 +5,7 @@ Tap a picture to open its full preview.
 
 <table>
 <tr>
+<td align="center" valign="top"><a href="previews/Maadhava.png"><img src="thumbs/Maadhava.jpg" width="240" alt="Maadhava"></a><br>Maadhava<br><sub>3080×5478</sub></td>
 <td align="center" valign="top"><a href="previews/Joker.png"><img src="thumbs/Joker.jpg" width="240" alt="Joker"></a><br>Joker<br><sub>2360×4194</sub></td>
 </tr>
 </table>
@@ -12,4 +13,5 @@ Tap a picture to open its full preview.
 ## Adding sketches
 
 Open **Releases → Originals**, tap the pencil icon (Edit), attach the files and tap **Update release**.
-Previews and this gallery update by themselves about a minute later (`tools/previews.py`).
+Previews and this gallery update by themselves within an hour. For an instant update, open
+**Actions → Previews → Run workflow** (`tools/previews.py` does the work).

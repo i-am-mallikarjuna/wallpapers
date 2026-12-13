@@ -23,3 +23,9 @@ Tap a picture to open its full preview.
 Open **Releases → Originals**, tap the pencil icon (Edit), attach the files and tap **Update release**.
 Previews, this gallery and the website update by themselves within about 15 minutes. For an instant update, open
 **Actions → Previews → Run workflow** (`tools/previews.py` does the work).
+
+## Changing the order
+
+Open [order.txt](https://github.com/i-am-mallikarjuna/wallpapers/edit/main/order.txt), move the names up or down and tap
+**Commit changes**. The website and this gallery follow that order a minute or two later.
+New sketches are added at the top.

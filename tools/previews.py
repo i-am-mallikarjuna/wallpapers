@@ -6,6 +6,9 @@ The originals in the releases are never changed. Each one gets a PNG preview (fl
 at most MAX_SIDE px on the long side) and a small JPEG thumbnail for the gallery. Only new or replaced
 files are downloaded; previews of deleted files are removed.
 
+order.txt sets the order on the website and in the README. It is rewritten on every run: deleted sketches
+are dropped and new ones are added at the top.
+
 Needs GITHUB_TOKEN and GITHUB_REPOSITORY (owner/name) in the environment.
 """
 import html
@@ -27,6 +30,7 @@ THUMBS = ROOT / "thumbs"
 INDEX = PREVIEWS / "index.json"
 README = ROOT / "README.md"
 SITE = ROOT / "index.html"
+ORDER = ROOT / "order.txt"
 EXTENSIONS = {".tif", ".tiff", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".psd"}
 MAX_SIDE = 6000
 THUMB_SIDE = 960  # long side of gallery thumbnails; sharp enough for a full-width card on a phone
@@ -119,8 +123,47 @@ def write_readme(entries):
         "## Adding sketches\n\n"
         "Open **Releases → Originals**, tap the pencil icon (Edit), attach the files and tap **Update release**.\n"
         "Previews, this gallery and the website update by themselves within about 15 minutes. For an instant update, open\n"
-        "**Actions → Previews → Run workflow** (`tools/previews.py` does the work).\n"
+        "**Actions → Previews → Run workflow** (`tools/previews.py` does the work).\n\n"
+        "## Changing the order\n\n"
+        f"Open [order.txt](https://github.com/{REPO}/edit/main/order.txt), move the names up or down and tap\n"
+        "**Commit changes**. The website and this gallery follow that order a minute or two later.\n"
+        "New sketches are added at the top.\n"
     )
+
+
+ORDER_HEADER = (
+    "# Order of the sketches on the website, top to bottom.\n"
+    "# Move names up or down, then commit. New sketches are added at the top.\n"
+)
+
+
+def order_entries(index):
+    """Sketches in the order given by order.txt; ones not listed there (new uploads) come first, newest first."""
+    newest_first = sorted(index.values(), key=lambda e: e["created"], reverse=True)
+    lines = []
+    if ORDER.exists():
+        lines = [line.strip() for line in ORDER.read_text(encoding="utf-8").lstrip("\ufeff").splitlines()]
+    placed, ordered = set(), []
+    for line in lines:
+        if not line or line.startswith("#"):
+            continue
+        key, match = line.casefold(), None
+        for field in ("slug", "title", "name"):  # the file uses titles, but accept slugs and file names too
+            match = next((e for e in newest_first if e["slug"] not in placed and e[field].casefold() == key), None)
+            if match:
+                break
+        if match:
+            placed.add(match["slug"])
+            ordered.append(match)
+        else:
+            print(f"::warning::order.txt: no sketch called {line!r}")
+    return [e for e in newest_first if e["slug"] not in placed] + ordered
+
+
+def write_order(entries):
+    titles = [e["title"].casefold() for e in entries]
+    names = [e["title"] if titles.count(e["title"].casefold()) == 1 else e["slug"] for e in entries]
+    ORDER.write_text(ORDER_HEADER + "".join(f"{n}\n" for n in names), encoding="utf-8")
 
 
 SITE_TEMPLATE = """<!doctype html>
@@ -309,7 +352,8 @@ def main():
             print(f"remade thumbnail for {e['name']}")
 
     INDEX.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
-    entries = sorted(index.values(), key=lambda e: e["created"], reverse=True)
+    entries = order_entries(index)
+    write_order(entries)
     write_readme(entries)
     write_site(entries)
 

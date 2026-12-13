@@ -7,6 +7,9 @@ on:
     types: [published, edited]
   schedule:
     - cron: "2,17,32,47 * * * *"
+  push:
+    branches: [main]
+    paths: [order.txt]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # release events would otherwise check out the tag, which can't be pushed
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -30,8 +35,11 @@ jobs:
         run: python tools/previews.py
       - name: Commit
         run: |
-          git add -A previews thumbs README.md index.html
+          git config user.name "Mallikarjuna"
+          git config user.email "67136691+i-am-mallikarjuna@users.noreply.github.com"
+          git add -A previews thumbs README.md index.html order.txt
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git -c user.name="Mallikarjuna" -c user.email="67136691+i-am-mallikarjuna@users.noreply.github.com" \
-            commit -m "Update sketch previews"
+          git commit -m "Update sketch previews"
+          # main may have moved (e.g. order.txt edited) while this ran; that push queues its own run.
+          git pull --rebase --quiet
           git push

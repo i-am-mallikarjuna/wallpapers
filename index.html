@@ -31,6 +31,7 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:
 <body>
 <header><h1>Wallpapers</h1><p>Tap a picture to view it. Use Download to save it as a wallpaper.</p></header>
 <main>
+<a class="card" href="#ShivaKesava"><img src="thumbs/ShivaKesava.jpg?v=2026-12-13T00:05:26Z" width="480" height="270" loading="lazy" alt="ShivaKesava"><span>ShivaKesava</span></a>
 <a class="card" href="#Maadhava"><img src="thumbs/Maadhava.jpg?v=2026-12-12T23:43:33Z" width="480" height="854" loading="lazy" alt="Maadhava"><span>Maadhava</span></a>
 <a class="card" href="#Joker"><img src="thumbs/Joker.jpg?v=2026-12-12T23:29:53Z" width="480" height="853" loading="lazy" alt="Joker"><span>Joker</span></a>
 </main>
@@ -39,7 +40,7 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:
 <div id="bar"><div id="name"></div><a id="save" download>Download</a><a class="close" href="#" id="close">Close</a></div>
 </div>
 <script>
-var items = [{"slug": "Maadhava", "title": "Maadhava", "width": 3080, "height": 5478, "thumb": "thumbs/Maadhava.jpg?v=2026-12-12T23:43:33Z", "full": "previews/Maadhava.png?v=2026-12-12T23:43:33Z"}, {"slug": "Joker", "title": "Joker", "width": 2360, "height": 4194, "thumb": "thumbs/Joker.jpg?v=2026-12-12T23:29:53Z", "full": "previews/Joker.png?v=2026-12-12T23:29:53Z"}];
+var items = [{"slug": "ShivaKesava", "title": "ShivaKesava", "width": 4080, "height": 2297, "thumb": "thumbs/ShivaKesava.jpg?v=2026-12-13T00:05:26Z", "full": "previews/ShivaKesava.png?v=2026-12-13T00:05:26Z"}, {"slug": "Maadhava", "title": "Maadhava", "width": 3080, "height": 5478, "thumb": "thumbs/Maadhava.jpg?v=2026-12-12T23:43:33Z", "full": "previews/Maadhava.png?v=2026-12-12T23:43:33Z"}, {"slug": "Joker", "title": "Joker", "width": 2360, "height": 4194, "thumb": "thumbs/Joker.jpg?v=2026-12-12T23:29:53Z", "full": "previews/Joker.png?v=2026-12-12T23:29:53Z"}];
 var viewer = document.getElementById("viewer"), big = document.getElementById("big");
 var nameEl = document.getElementById("name"), save = document.getElementById("save");
 var current = -1;

@@ -7,8 +7,8 @@ Tap a picture to open its full preview.
 
 <table>
 <tr>
-<td align="center" valign="top"><a href="previews/Ardhanaareswarulu.png"><img src="thumbs/Ardhanaareswarulu.jpg" width="240" alt="Ardhanaareswarulu"></a><br>Ardhanaareswarulu<br><sub>4000×3000</sub></td>
-<td align="center" valign="top"><a href="previews/Maa.png"><img src="thumbs/Maa.jpg" width="240" alt="Maa"></a><br>Maa<br><sub>1080×2392</sub></td>
+<td align="center" valign="top"><a href="previews/Maa.png"><img src="thumbs/Maa.jpg" width="240" alt="Maa"></a><br>Maa<br><sub>2392×1080</sub></td>
+<td align="center" valign="top"><a href="previews/Ardhanaareswarulu.png"><img src="thumbs/Ardhanaareswarulu.jpg" width="240" alt="Ardhanaareswarulu"></a><br>Ardhanaareswarulu<br><sub>1309×2211</sub></td>
 <td align="center" valign="top"><a href="previews/ShivaKesava.png"><img src="thumbs/ShivaKesava.jpg" width="240" alt="ShivaKesava"></a><br>ShivaKesava<br><sub>4080×2297</sub></td>
 </tr>
 <tr>

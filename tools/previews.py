@@ -29,7 +29,7 @@ README = ROOT / "README.md"
 SITE = ROOT / "index.html"
 EXTENSIONS = {".tif", ".tiff", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".psd"}
 MAX_SIDE = 6000
-THUMB_WIDTH = 480
+THUMB_SIDE = 960  # long side of gallery thumbnails; sharp enough for a full-width card on a phone
 COLUMNS = 3
 
 REPO = os.environ["GITHUB_REPOSITORY"]
@@ -137,11 +137,13 @@ html,body{margin:0;background:#0b0b0f;color:#eee;font-family:system-ui,-apple-sy
 header{padding:28px 16px 8px;text-align:center}
 h1{margin:0;font-size:28px;letter-spacing:1px}
 header p{margin:6px 0 0;color:#999;font-size:14px}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:16px;max-width:1200px;margin:0 auto}
-.card{display:block;color:inherit;text-decoration:none;background:#16161d;border-radius:12px;overflow:hidden}
+/* Justified rows: each card keeps its picture's shape (--r = width/height) and grows in proportion to it,
+   so every picture in a row has the same height and the row fills the width. */
+main{--h:clamp(200px,28vw,320px);display:flex;flex-wrap:wrap;gap:6px;padding:10px;max-width:1400px;margin:0 auto}
+.card{position:relative;display:block;min-width:0;flex-shrink:1;flex-basis:calc(var(--r) * var(--h));max-width:calc(var(--r) * var(--h) * 2);color:#fff;text-decoration:none;border-radius:10px;overflow:hidden;background:#16161d}
 .card img{display:block;width:100%;height:auto;background:#fff}
-.card span{display:block;padding:8px 10px;font-size:14px}
-.empty{grid-column:1/-1;text-align:center;color:#999}
+.card span{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 7px;font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.7));text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{width:100%;text-align:center;color:#999}
 #viewer{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:1}
 #viewer.open{display:flex}
 #viewer figure{flex:1;margin:0;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
@@ -222,17 +224,24 @@ show();
 """
 
 
+def thumb_url(e):
+    return f"thumbs/{e['slug']}.jpg?v={e['updated']}-{THUMB_SIDE}"
+
+
 def write_site(entries):
-    cards = [
-        f'<a class="card" href="#{e["slug"]}"><img src="thumbs/{e["slug"]}.jpg?v={html.escape(e["updated"])}" '
-        f'width="{THUMB_WIDTH}" height="{round(THUMB_WIDTH * e["height"] / e["width"])}" loading="lazy" '
-        f'alt="{html.escape(e["title"])}"><span>{html.escape(e["title"])}</span></a>'
-        for e in entries
-    ]
+    cards = []
+    for e in entries:
+        ratio = e["width"] / e["height"]
+        # flex-grow is scaled up so a lone card still takes all the free space (grow factors under 1 don't).
+        cards.append(
+            f'<a class="card" href="#{e["slug"]}" style="--r:{ratio:.4f};flex-grow:{ratio * 100:.2f}">'
+            f'<img src="{html.escape(thumb_url(e))}" width="{e["width"]}" height="{e["height"]}" loading="lazy" '
+            f'alt="{html.escape(e["title"])}"><span>{html.escape(e["title"])}</span></a>'
+        )
     items = [
         {
             "slug": e["slug"], "title": e["title"], "width": e["width"], "height": e["height"],
-            "thumb": f"thumbs/{e['slug']}.jpg?v={e['updated']}", "full": f"previews/{e['slug']}.png?v={e['updated']}",
+            "thumb": thumb_url(e), "full": f"previews/{e['slug']}.png?v={e['updated']}",
         }
         for e in entries
     ]
@@ -241,6 +250,12 @@ def write_site(entries):
         .replace("__CARDS__", "\n".join(cards) or '<p class="empty">No sketches yet.</p>')
         .replace("__ITEMS__", json.dumps(items, ensure_ascii=False).replace("</", "<\\/"))
     )
+
+
+def save_thumb(im, slug_):
+    thumb = im.copy()
+    thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
+    thumb.save(THUMBS / f"{slug_}.jpg", quality=85)
 
 
 def main():
@@ -269,9 +284,7 @@ def main():
                 if max(im.size) > MAX_SIDE:
                     im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
                 im.save(PREVIEWS / f"{name}.png", optimize=True)
-                thumb = im.copy()
-                thumb.thumbnail((THUMB_WIDTH, THUMB_WIDTH * 4), Image.LANCZOS)
-                thumb.save(THUMBS / f"{name}.jpg", quality=88)
+                save_thumb(im, name)
                 path.unlink()
             except Exception as e:  # keep going; this file is retried on the next run
                 print(f"::warning::Could not preview {asset['name']}: {e}")
@@ -281,6 +294,19 @@ def main():
                 "updated": asset["updated_at"], "created": asset["created_at"], "width": width, "height": height,
             }
             print(f"previewed {asset['name']} ({width}×{height})")
+
+    for e in index.values():  # remake thumbnails left over from an older THUMB_SIDE, using the stored preview
+        preview, thumb = PREVIEWS / f"{e['slug']}.png", THUMBS / f"{e['slug']}.jpg"
+        if not preview.exists():
+            continue
+        with Image.open(preview) as im:
+            expected = min(THUMB_SIDE, max(im.size))
+            if thumb.exists():
+                with Image.open(thumb) as t:
+                    if max(t.size) == expected:
+                        continue
+            save_thumb(im.convert("RGB"), e["slug"])
+            print(f"remade thumbnail for {e['name']}")
 
     INDEX.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
     entries = sorted(index.values(), key=lambda e: e["created"], reverse=True)

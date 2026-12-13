@@ -2,11 +2,11 @@ name: Previews
 
 on:
   # Release events run the workflow from the release's tag, so releases tagged before this file existed
-  # (like V1) never trigger it; the hourly check covers those.
+  # (like V1) never trigger it; the check every 15 minutes covers those.
   release:
     types: [published, edited]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
 
 permissions:

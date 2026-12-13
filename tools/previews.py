@@ -118,7 +118,7 @@ def write_readme(entries):
         f"{gallery}\n\n"
         "## Adding sketches\n\n"
         "Open **Releases → Originals**, tap the pencil icon (Edit), attach the files and tap **Update release**.\n"
-        "Previews, this gallery and the website update by themselves within an hour. For an instant update, open\n"
+        "Previews, this gallery and the website update by themselves within about 15 minutes. For an instant update, open\n"
         "**Actions → Previews → Run workflow** (`tools/previews.py` does the work).\n"
     )
 

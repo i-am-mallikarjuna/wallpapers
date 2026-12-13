@@ -16,5 +16,5 @@ Tap a picture to open its full preview.
 ## Adding sketches
 
 Open **Releases → Originals**, tap the pencil icon (Edit), attach the files and tap **Update release**.
-Previews, this gallery and the website update by themselves within an hour. For an instant update, open
+Previews, this gallery and the website update by themselves within about 15 minutes. For an instant update, open
 **Actions → Previews → Run workflow** (`tools/previews.py` does the work).

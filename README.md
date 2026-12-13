@@ -7,8 +7,12 @@ Tap a picture to open its full preview.
 
 <table>
 <tr>
+<td align="center" valign="top"><a href="previews/Ardhanaareswarulu.png"><img src="thumbs/Ardhanaareswarulu.jpg" width="240" alt="Ardhanaareswarulu"></a><br>Ardhanaareswarulu<br><sub>4000×3000</sub></td>
+<td align="center" valign="top"><a href="previews/Maa.png"><img src="thumbs/Maa.jpg" width="240" alt="Maa"></a><br>Maa<br><sub>1080×2392</sub></td>
 <td align="center" valign="top"><a href="previews/ShivaKesava.png"><img src="thumbs/ShivaKesava.jpg" width="240" alt="ShivaKesava"></a><br>ShivaKesava<br><sub>4080×2297</sub></td>
-<td align="center" valign="top"><a href="previews/Maadhava.png"><img src="thumbs/Maadhava.jpg" width="240" alt="Maadhava"></a><br>Maadhava<br><sub>3080×5478</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="previews/Maadhava.png"><img src="thumbs/Maadhava.jpg" width="240" alt="Krishna"></a><br>Krishna<br><sub>3080×5478</sub></td>
 <td align="center" valign="top"><a href="previews/Joker.png"><img src="thumbs/Joker.jpg" width="240" alt="Joker"></a><br>Joker<br><sub>2360×4194</sub></td>
 </tr>
 </table>

@@ -9,10 +9,10 @@
     "height": 4194
   },
   "872244754": {
-    "name": "Maadhava.tiff",
+    "name": "Krishna.tiff",
     "slug": "Maadhava",
-    "title": "Maadhava",
-    "updated": "2026-12-12T23:43:33Z",
+    "title": "Krishna",
+    "updated": "2026-12-13T00:22:15Z",
     "created": "2026-12-12T23:43:11Z",
     "width": 3080,
     "height": 5478
@@ -25,5 +25,23 @@
     "created": "2026-12-13T00:04:50Z",
     "width": 4080,
     "height": 2297
+  },
+  "872341257": {
+    "name": "Ardhanaareswarulu.tiff",
+    "slug": "Ardhanaareswarulu",
+    "title": "Ardhanaareswarulu",
+    "updated": "2026-12-13T00:22:15Z",
+    "created": "2026-12-13T00:20:11Z",
+    "width": 4000,
+    "height": 3000
+  },
+  "872341169": {
+    "name": "Maa.tiff",
+    "slug": "Maa",
+    "title": "Maa",
+    "updated": "2026-12-13T00:22:15Z",
+    "created": "2026-12-13T00:20:09Z",
+    "width": 1080,
+    "height": 2392
   }
 }

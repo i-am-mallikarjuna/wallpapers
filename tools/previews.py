@@ -137,9 +137,12 @@ ORDER_HEADER = (
 )
 
 
-def order_entries(index):
-    """Sketches in the order given by order.txt; ones not listed there (new uploads) come first, newest first."""
-    newest_first = sorted(index.values(), key=lambda e: e["created"], reverse=True)
+def order_entries(index, previous):
+    """Sketches in the order given by order.txt; ones not listed there (new uploads) come first, newest first.
+
+    A line may hold a sketch's old or new name (from `previous`, the index before this run), so renaming a
+    file in the release keeps its place."""
+    newest_first = sorted(index, key=lambda k: index[k]["created"], reverse=True)
     lines = []
     if ORDER.exists():
         lines = [line.strip() for line in ORDER.read_text(encoding="utf-8").lstrip("\ufeff").splitlines()]
@@ -147,17 +150,18 @@ def order_entries(index):
     for line in lines:
         if not line or line.startswith("#"):
             continue
-        key, match = line.casefold(), None
+        wanted, match = line.casefold(), None
         for field in ("slug", "title", "name"):  # the file uses titles, but accept slugs and file names too
-            match = next((e for e in newest_first if e["slug"] not in placed and e[field].casefold() == key), None)
+            match = next((k for k in newest_first if k not in placed and any(
+                e and e[field].casefold() == wanted for e in (index[k], previous.get(k)))), None)
             if match:
                 break
         if match:
-            placed.add(match["slug"])
+            placed.add(match)
             ordered.append(match)
         else:
             print(f"::warning::order.txt: no sketch called {line!r}")
-    return [e for e in newest_first if e["slug"] not in placed] + ordered
+    return [index[k] for k in newest_first if k not in placed] + [index[k] for k in ordered]
 
 
 def write_order(entries):
@@ -305,6 +309,7 @@ def main():
     PREVIEWS.mkdir(exist_ok=True)
     THUMBS.mkdir(exist_ok=True)
     index = json.loads(INDEX.read_text()) if INDEX.exists() else {}
+    previous = json.loads(json.dumps(index))
     current = {str(a["id"]): a for a in release_assets()}
 
     for key in [k for k in index if k not in current]:
@@ -352,7 +357,7 @@ def main():
             print(f"remade thumbnail for {e['name']}")
 
     INDEX.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
-    entries = order_entries(index)
+    entries = order_entries(index, previous)
     write_order(entries)
     write_readme(entries)
     write_site(entries)

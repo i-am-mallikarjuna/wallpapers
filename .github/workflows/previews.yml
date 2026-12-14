@@ -2,7 +2,7 @@ name: Previews
 
 on:
   # Uploading to a release is not a commit, so the release event covers new sketches. Release events run
-  # this file as it is at the release's tag: the tag must point at a commit that has this file (V1 doesn't),
+  # this file as it is at the release's tag: the tag must point at a commit that has this file (V1 does),
   # and changes to the triggers or steps below only reach release runs once the tag is moved to a newer commit.
   release:
     types: [published, edited]

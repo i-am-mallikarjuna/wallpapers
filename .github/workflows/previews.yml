@@ -1,15 +1,14 @@
 name: Previews
 
 on:
-  # Release events run the workflow from the release's tag, so releases tagged before this file existed
-  # (like V1) never trigger it; the check every 15 minutes covers those.
+  # Uploading to a release is not a commit, so the release event covers new sketches. Release events run
+  # this file as it is at the release's tag: the tag must point at a commit that has this file (V1 doesn't),
+  # and changes to the triggers or steps below only reach release runs once the tag is moved to a newer commit.
   release:
     types: [published, edited]
-  schedule:
-    - cron: "2,17,32,47 * * * *"
+  # Any commit to main, e.g. an order.txt edit. The workflow's own commits don't start new runs.
   push:
     branches: [main]
-    paths: [order.txt]
   workflow_dispatch:
 
 permissions:

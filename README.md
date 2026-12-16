@@ -7,7 +7,7 @@ Tap a picture to open its full preview.
 
 <table>
 <tr>
-<td align="center" valign="top"><a href="previews/07d514cc-4aa5-4d4b-8886-ae1b37ea860a-2.png"><img src="thumbs/07d514cc-4aa5-4d4b-8886-ae1b37ea860a-2.jpg" width="240" alt="07d514cc-4aa5-4d4b-8886-ae1b37ea860a"></a><br>07d514cc-4aa5-4d4b-8886-ae1b37ea860a<br><sub>3736×6640</sub></td>
+<td align="center" valign="top"><a href="previews/07d514cc-4aa5-4d4b-8886-ae1b37ea860a-2.png"><img src="thumbs/07d514cc-4aa5-4d4b-8886-ae1b37ea860a-2.jpg" width="240" alt="Let-it-burn"></a><br>Let-it-burn<br><sub>3736×6640</sub></td>
 <td align="center" valign="top"><a href="previews/07d514cc-4aa5-4d4b-8886-ae1b37ea860a.png"><img src="thumbs/07d514cc-4aa5-4d4b-8886-ae1b37ea860a.jpg" width="240" alt="Orange-black"></a><br>Orange-black<br><sub>3736×6640</sub></td>
 <td align="center" valign="top"><a href="previews/Joker.png"><img src="thumbs/Joker.jpg" width="240" alt="Joker"></a><br>Joker<br><sub>2360×4194</sub></td>
 </tr>

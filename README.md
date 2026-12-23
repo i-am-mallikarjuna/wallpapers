@@ -7,7 +7,7 @@ Tap a picture to open its full preview.
 
 <table>
 <tr>
-<td align="center" valign="top"><a href="previews/3baa1c2b-3fd7-4cd9-8e8b-e630e9a4de77.png"><img src="thumbs/3baa1c2b-3fd7-4cd9-8e8b-e630e9a4de77.jpg" width="240" alt="3baa1c2b-3fd7-4cd9-8e8b-e630e9a4de77"></a><br>3baa1c2b-3fd7-4cd9-8e8b-e630e9a4de77<br><sub>4736×6313</sub></td>
+<td align="center" valign="top"><a href="previews/3baa1c2b-3fd7-4cd9-8e8b-e630e9a4de77.png"><img src="thumbs/3baa1c2b-3fd7-4cd9-8e8b-e630e9a4de77.jpg" width="240" alt="Dr.doom"></a><br>Dr.doom<br><sub>4736×6313</sub></td>
 <td align="center" valign="top"><a href="previews/07d514cc-4aa5-4d4b-8886-ae1b37ea860a-2.png"><img src="thumbs/07d514cc-4aa5-4d4b-8886-ae1b37ea860a-2.jpg" width="240" alt="Let-it-burn"></a><br>Let-it-burn<br><sub>3736×6640</sub></td>
 <td align="center" valign="top"><a href="previews/07d514cc-4aa5-4d4b-8886-ae1b37ea860a.png"><img src="thumbs/07d514cc-4aa5-4d4b-8886-ae1b37ea860a.jpg" width="240" alt="Orange-black"></a><br>Orange-black<br><sub>3736×6640</sub></td>
 </tr>
